@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Bank Statement PDF to Excel, CSV &amp; QuickBooks QBO Converter — 100% Local | LedgerLocal</title>
+<meta name="description" content="Convert bank statement PDFs to Excel, CSV, QuickBooks QBO and OFX without uploading anything. Runs entirely in your browser, checks the math (beginning + deposits − withdrawals = ending) and merges a whole tax year of statements.">
+<link rel="canonical" href="https://yunxiaohan1997-netizen.github.io/ledgerlocal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LedgerLocal — bank statement PDF to Excel, CSV &amp; QBO, 100% in your browser">
+<meta property="og:description" content="Zero uploads. Reconciles every statement to the penny. Excel, CSV, QuickBooks QBO and OFX export. Try it on a sample in one click.">
+<meta property="og:url" content="https://yunxiaohan1997-netizen.github.io/ledgerlocal/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M18 14h20l10 10v26H18z' fill='%23fff'/%3E%3Cpath d='M24 34h16M24 41h16M24 27h8' stroke='%230f766e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LedgerLocal","applicationCategory":"FinanceApplication","operatingSystem":"Any (runs in your web browser)","description":"Local-only bank statement PDF to Excel, CSV, QuickBooks QBO and OFX converter with balance reconciliation.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro lifetime (early bird)","price":"19","priceCurrency":"USD"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are my bank statements uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. LedgerLocal is a static web page. PDF parsing, reconciliation and file export all run inside your browser; there is no server that could receive a file."}},{"@type":"Question","name":"How do I import the QBO file into QuickBooks?","acceptedAnswer":{"@type":"Answer","text":"In QuickBooks Online go to Transactions > Bank transactions > Upload from file and choose the .qbo file. In QuickBooks Desktop use File > Utilities > Import > Web Connect Files."}},{"@type":"Question","name":"Does it work on scanned statements?","acceptedAnswer":{"@type":"Answer","text":"Version 1 supports digital, text-based bank PDFs downloaded from your bank. Scanned image PDFs have no text layer and are detected with a clear warning."}}]}</script>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>LedgerLocal</a>
+    <nav>
+      <a href="#tool">Converter</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a>
+      <button id="licBtn" class="btn ghost sm" type="button">Enter license key</button>
+      <span id="proBadge" class="pro-badge" hidden>PRO</span>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Your statements never leave your computer</p>
+    <h1>Bank statement PDF to <span class="hl">Excel, CSV &amp; QuickBooks QBO</span> — without uploading it anywhere</h1>
+    <p class="lead">LedgerLocal reads text-based bank PDFs <strong>inside your browser</strong>, proves the numbers add up (beginning + deposits − withdrawals = ending), and exports clean Excel, CSV, QuickBooks <code>.qbo</code> and <code>.ofx</code> files. No account. No server. Works offline once loaded.</p>
+    <ul class="badges">
+      <li><b>0</b> bytes uploaded</li><li><b>$0.00</b> reconciliation check on every file</li><li><b>12</b> monthly PDFs → 1 file (Pro)</li>
+    </ul>
+  </div>
+</section>
+
+<section id="tool" class="tool wrap">
+  <div id="dropzone" class="drop" tabindex="0" role="button" aria-label="Drop bank statement PDFs here or press Enter to choose files">
+    <div class="drop-icon" aria-hidden="true">⇪</div>
+    <p class="drop-title">Drop your bank statement PDF here</p>
+    <p class="drop-sub">or <u>choose a file</u> · digital (text-based) PDFs from Chase, Bank of America, Wells Fargo, Citibank, American Express and most other banks</p>
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+  <div class="try">
+    <button id="btnSample" class="btn primary" type="button">▶ Try sample statement</button>
+    <button id="btnSampleBad" class="btn" type="button">Try sample with an error</button>
+    <a class="link" href="sample/sample-statement.pdf" download>Download the sample PDF</a>
+    <span id="parseStatus" class="status" role="status" aria-live="polite"></span>
+  </div>
+  <p class="note-v1"><b>v1 scope:</b> works on digital, text-based bank PDFs (the kind you download from online banking). Scanned or photographed paper statements have no text layer and are not supported yet — LedgerLocal will warn you if that happens.</p>
+
+  <div id="results" hidden>
+    <div class="card">
+      <div class="row between wrap-row">
+        <div>
+          <h2 id="fileTitle" class="h3">Statement</h2>
+          <p id="fileMeta" class="muted"></p>
+        </div>
+        <div class="row gap">
+          <label class="field-inline">Bank profile <select id="bankSelect"></select></label>
+          <button id="btnMap" class="btn sm" type="button">Map columns…</button>
+        </div>
+      </div>
+      <div id="recBanner" class="rec" role="status"></div>
+      <div id="noText" class="alert danger" hidden></div>
+      <ul id="warnList" class="warns"></ul>
+      <div id="stmtListWrap" hidden>
+        <h3 class="h4">Statements in this batch</h3>
+        <div class="tbl-wrap"><table class="tbl small" id="stmtTable"><thead><tr><th>File</th><th>Bank</th><th>Period</th><th class="num">Rows</th><th class="num">Beginning</th><th class="num">Ending</th><th>Check</th><th></th></tr></thead><tbody id="stmtBody"></tbody></table></div>
+      </div>
+      <div class="sum-grid">
+        <label>Beginning balance<input id="begInput" inputmode="decimal" autocomplete="off" placeholder="n/a"></label>
+        <div><span class="k">Total deposits</span><b id="sumDep">–</b></div>
+        <div><span class="k">Total withdrawals</span><b id="sumWd">–</b></div>
+        <label>Ending balance<input id="endInput" inputmode="decimal" autocomplete="off" placeholder="n/a"></label>
+        <div><span class="k">Computed ending</span><b id="sumExp">–</b></div>
+        <div><span class="k">Difference</span><b id="sumDiff">–</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between wrap-row">
+        <h3 class="h4">Transactions <span id="txCount" class="muted"></span></h3>
+        <div class="row gap"><button id="btnAddRow" class="btn sm" type="button">+ Add row</button></div>
+      </div>
+      <p class="muted small">Click any cell to edit. <span class="swatch bad"></span> breaks the running balance · <span class="swatch sus"></span> likely cause of a mismatch · ⇄ flips the sign · ✕ deletes the row. Everything re-checks instantly.</p>
+      <div class="tbl-wrap tall"><table class="tbl" id="txTable"><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th class="num">Balance</th><th>Check</th><th></th></tr></thead><tbody id="txBody"></tbody></table></div>
+    </div>
+
+    <div class="card export">
+      <h3 class="h4">Download</h3>
+      <p id="freeNotice" class="alert warn" hidden></p>
+      <div class="exp-grid">
+        <div class="exp">
+          <b>Excel (.xlsx)</b><span class="muted small">Transactions + Summary sheets, monthly breakdown, reconciliation status.</span>
+          <button id="btnXlsx" class="btn primary" type="button">Download .xlsx</button>
+        </div>
+        <div class="exp">
+          <b>CSV</b><span class="muted small">UTF-8 with BOM — opens cleanly in Excel.</span>
+          <select id="csvLayout"><option value="signed">Date, Description, Amount, Balance</option><option value="split">Date, Description, Withdrawals, Deposits, Balance</option></select>
+          <button id="btnCsv" class="btn" type="button">Download .csv</button>
+        </div>
+        <div class="exp">
+          <b>QuickBooks (.qbo)</b><span class="muted small">Web Connect file for QuickBooks Online &amp; Desktop.</span>
+          <div class="row gap">
+            <label class="field-inline">INTU.BID <select id="qboBid"></select></label>
+            <input id="qboBidCustom" class="tiny" placeholder="custom BID" aria-label="Custom INTU.BID" hidden>
+          </div>
+          <div class="row gap">
+            <label class="field-inline">Account type <select id="qboAcctType"><option>CHECKING</option><option>SAVINGS</option><option>MONEYMRKT</option><option>CREDITLINE</option></select></label>
+            <label class="field-inline">Acct ID <input id="qboAcct" class="tiny" placeholder="auto" aria-label="Account id"></label>
+          </div>
+          <button id="btnQbo" class="btn" type="button">Download .qbo</button>
+        </div>
+        <div class="exp">
+          <b>OFX (.ofx)</b><span class="muted small">For Xero, Wave, GnuCash, Quicken and others.</span>
+          <button id="btnOfx" class="btn" type="button">Download .ofx</button>
+        </div>
+      </div>
+      <p class="muted small">Files are generated in memory and saved straight to your Downloads folder — nothing is sent over the network.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="wrap section">
+  <h2>How it works</h2>
+  <div class="grid3">
+    <div class="step"><span class="n">1</span><h3>Drop your PDF</h3><p>LedgerLocal reads the text layer with a bundled copy of Mozilla’s PDF.js. Rows are rebuilt from X/Y coordinates, so wrapped descriptions and multi-page tables stay intact.</p></div>
+    <div class="step"><span class="n">2</span><h3>Check the math</h3><p>Beginning balance + deposits − withdrawals must equal the ending balance, and every running-balance cell is re-computed. Any row that doesn’t add up is highlighted so you can fix it in place.</p></div>
+    <div class="step"><span class="n">3</span><h3>Export</h3><p>Styled Excel workbook, Excel-safe CSV, QuickBooks <code>.qbo</code> with stable duplicate-proof IDs, or standard <code>.ofx</code>. Drop 12 months at once with Pro to get a single merged year.</p></div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2>Why accountants and bookkeepers pick it</h2>
+  <div class="grid3 feat">
+    <div><h3>Zero-upload privacy</h3><p>A static page. No backend, no analytics on your files, no accounts. Open DevTools → Network: parsing a statement makes <em>no</em> requests. Disconnect Wi‑Fi after loading and it still works.</p></div>
+    <div><h3>Penny-exact reconciliation</h3><p>Totals and running balances are verified to $0.01. Likely causes of a mismatch (a missing row, a flipped sign, a duplicate) are suggested automatically.</p></div>
+    <div><h3>Dual &amp; single column layouts</h3><p>Debit/Credit columns, one signed Amount column, <code>(123.45)</code> parentheses, <code>DR/CR</code> flags, credit-card statements and MM/DD dates that roll over from December to January.</p></div>
+    <div><h3>Teach it once</h3><p>Unusual bank? Map the columns a single time; Pro saves the mapping for that bank in your browser and reuses it on all 12 months.</p></div>
+    <div><h3>Whole tax year in one go</h3><p>Pro: drop 12 monthly PDFs, LedgerLocal de-duplicates overlaps, sorts everything chronologically and warns if a month is missing.</p></div>
+    <div><h3>Pay once</h3><p>No subscription. One license key unlocks Pro forever, verified offline with an Ed25519 signature — no activation server.</p></div>
+  </div>
+</section>
+
+<section id="pricing" class="wrap section">
+  <h2>Simple pricing</h2>
+  <p class="muted center">Try it free on a real statement first — verify the accuracy, then decide.</p>
+  <div class="grid3 price">
+    <div class="plan">
+      <h3>Free</h3><p class="amt">$0</p>
+      <ul><li>1 statement at a time</li><li>Up to 5 pages / 30 rows exported</li><li>Full reconciliation preview &amp; inline editing</li><li>CSV, Excel, QBO, OFX</li></ul>
+      <a class="btn" href="#tool">Convert a statement</a>
+    </div>
+    <div class="plan best">
+      <span class="ribbon">Early bird</span>
+      <h3>Pro — lifetime</h3><p class="amt">$<span id="priceEarly">19</span> <s class="muted">$<span id="priceStd">29</span></s></p>
+      <ul><li><b>Unlimited</b> pages &amp; rows</li><li><b>Batch whole-tax-year mode</b> — 12 PDFs → 1 file</li><li>Saved custom bank mappings</li><li>One-time payment, license works offline</li><li>All future v1.x updates</li></ul>
+      <a id="buyEarly" class="btn primary" target="_blank" rel="noopener noreferrer" href="#">Get Pro — early bird</a>
+      <p class="small muted">Secure checkout by Stripe. Your license key is emailed after payment.</p>
+    </div>
+    <div class="plan">
+      <h3>Pro — standard</h3><p class="amt">$<span id="priceStd2">29</span></p>
+      <ul><li>Same lifetime Pro features</li><li>Price after the early-bird window</li></ul>
+      <a id="buyStd" class="btn" target="_blank" rel="noopener noreferrer" href="#">Get Pro</a>
+      <p class="small muted">Already have a key? <a href="#" id="licLink">Enter it here</a>.</p>
+    </div>
+  </div>
+  <p id="placeholderNote" class="small muted center" hidden>Checkout is being connected — tap a button to email us and we’ll send your key manually.</p>
+</section>
+
+<section id="faq" class="wrap section narrow">
+  <h2>FAQ</h2>
+  <details open><summary>Are my statements uploaded anywhere?</summary><p>No. This site is a static page hosted on GitHub Pages. The PDF is read by JavaScript running in <em>your</em> browser tab, and the Excel/CSV/QBO files are created in memory and saved by your browser. A strict Content-Security-Policy on the page also blocks it from making requests to any other site. See the <a href="privacy.html">privacy page</a>.</p></details>
+  <details><summary>Which banks are supported?</summary><p>Auto-detected profiles: Chase, Bank of America, Wells Fargo, Citibank and American Express (credit card), plus a generic engine for credit unions and other banks that print a Date / Description / Amount (or Debit / Credit) table. If your bank’s layout isn’t recognised, use <b>Map columns</b> once and reuse it.</p></details>
+  <details><summary>How do I import the .qbo file?</summary><p><b>QuickBooks Online:</b> Transactions → Bank transactions → <i>Upload from file</i> and pick the .qbo. <b>QuickBooks Desktop:</b> File → Utilities → Import → Web Connect Files. The <code>INTU.BID</code> bank ID is selectable and editable; every transaction gets a stable <code>FITID</code>, so importing the same file twice won’t create duplicates.</p></details>
+  <details><summary>What if the numbers don’t reconcile?</summary><p>You’ll see exactly which rows break the running balance, plus suggestions (e.g. “flipping the sign of this row would balance the statement”). Edit, flip or delete rows right in the table and the check re-runs instantly.</p></details>
+  <details><summary>Does it work on scanned statements?</summary><p>Not in v1. Scanned or photographed pages contain no selectable text. LedgerLocal detects this and tells you to download the digital PDF from your bank instead.</p></details>
+  <details><summary>How does the license work?</summary><p>After purchase you receive a key starting with <code>LL-PRO-</code>. Paste it into “Enter license key”. It’s verified locally with an Ed25519 signature and stored only in your browser — no activation server, works offline.</p></details>
+  <details><summary>Need help?</summary><p>Email <a id="supportLink" href="#">support</a> — include the bank name and (never the PDF itself, unless you choose to) what looks wrong.</p></details>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>LedgerLocal</b> · © 2026 Arenum Group Limited · 100% client-side bank statement converter · <a href="privacy.html">Privacy</a> · <a id="footSupport" href="#">Support</a></p>
+    <p class="small muted">LedgerLocal is an independent tool and is not affiliated with or endorsed by JPMorgan Chase, Bank of America, Wells Fargo, Citigroup, American Express, Intuit or QuickBooks. Product names are trademarks of their owners and are used only to describe compatibility. PDF parsing by <a href="vendor/PDFJS-LICENSE.txt">PDF.js</a> (Apache-2.0), bundled locally.</p>
+  </div>
+</footer>
+
+<dialog id="licDialog">
+  <form method="dialog" class="dlg">
+    <h3>Unlock Pro</h3>
+    <p class="muted small">Paste the license key from your purchase email (starts with <code>LL-PRO-</code>). It is checked on this device only.</p>
+    <textarea id="licInput" rows="4" spellcheck="false" placeholder="LL-PRO-…"></textarea>
+    <p id="licMsg" class="small" role="status"></p>
+    <div class="row gap end"><button class="btn" value="cancel">Close</button><button id="licActivate" class="btn primary" value="default" type="button">Activate</button><button id="licRemove" class="btn ghost" type="button" hidden>Remove key</button></div>
+  </form>
+</dialog>
+
+<dialog id="mapDialog">
+  <form method="dialog" class="dlg wide">
+    <h3>Map columns for this bank</h3>
+    <p class="muted small">Pick the line that holds the column headings, then tell LedgerLocal what each column is. Pro saves the mapping in your browser and reuses it for every statement from this bank.</p>
+    <div id="mapLines" class="map-lines"></div>
+    <div id="mapRoles" class="map-roles"></div>
+    <div class="row gap wrap-row">
+      <label class="field-inline">Date order <select id="mapDateOrder"><option value="MDY">Month/Day/Year</option><option value="DMY">Day/Month/Year</option></select></label>
+      <label class="field-inline">Save as <input id="mapName" class="tiny" placeholder="bank name"></label>
+    </div>
+    <p id="mapMsg" class="small" role="status"></p>
+    <div id="mapSaved" class="small"></div>
+    <div class="row gap end"><button class="btn" value="cancel">Cancel</button><button id="mapApply" class="btn" type="button">Apply once</button><button id="mapSave" class="btn primary" type="button">Apply &amp; save (Pro)</button></div>
+  </form>
+</dialog>
+
+<noscript><p class="wrap alert danger">LedgerLocal needs JavaScript (it runs entirely in your browser).</p></noscript>
+<script src="site-config.js"></script>
+<script src="js/ed25519.js"></script>
+<script src="js/license.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/reconcile.js"></script>
+<script src="js/batch.js"></script>
+<script src="js/exporters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

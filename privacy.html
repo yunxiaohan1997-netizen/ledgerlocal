@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Privacy Policy — LedgerLocal</title>
+<meta name="description" content="LedgerLocal runs entirely in your browser. Your bank statements are never uploaded, stored or transmitted.">
+<link rel="canonical" href="https://yunxiaohan1997-netizen.github.io/ledgerlocal/privacy.html">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="nav"><div class="wrap nav-in"><a class="brand" href="./"><span class="logo" aria-hidden="true"></span>LedgerLocal</a><nav><a href="./">Converter</a><a href="./#pricing">Pricing</a></nav></div></header>
+<main class="privacy">
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated: December 22, 2026</p>
+<p><strong>Short version:</strong> LedgerLocal never sees your bank statements. The converter is a static web page; every step — reading the PDF, extracting transactions, checking balances, building Excel / CSV / QBO / OFX files — happens inside your own browser. There is no server that could receive a file, because there is no server.</p>
+<h2>What stays on your device</h2>
+<ul>
+<li><b>Your PDFs and the data inside them</b> — read locally with a bundled copy of PDF.js; never uploaded.</li>
+<li><b>Exported files</b> — generated in memory and saved by your browser to your Downloads folder.</li>
+<li><b>Your license key</b> and any <b>saved column mappings</b> — kept in this browser’s <code>localStorage</code> only. Clear your browser data and they are gone (keep your purchase email to re-activate).</li>
+</ul>
+<h2>What we collect</h2>
+<p>Nothing from the converter. The site has no analytics, advertising or tracking scripts, no cookies set by us, and the page’s Content-Security-Policy forbids connections to any third-party host. The site is hosted on GitHub Pages, which, like any web host, may keep standard server logs (such as IP address and requested URL) under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub’s privacy statement</a>. Those logs never contain your documents.</p>
+<h2>Payments</h2>
+<p>Pro licenses are sold through Stripe-hosted checkout. Stripe collects your email and payment details under its own <a href="https://stripe.com/privacy" rel="noopener">privacy policy</a>; we receive your email address and the fact of payment so we can send your license key and provide support. We never see your card number.</p>
+<h2>Verify it yourself</h2>
+<ol><li>Open your browser’s developer tools and choose the <b>Network</b> tab.</li><li>Drop a statement into LedgerLocal (or click <i>Try sample statement</i>).</li><li>You will see no request carrying your file — only the page’s own static files loading from this site. You can also disconnect from the internet after the page loads; the converter keeps working.</li></ol>
+<h2>Support emails</h2>
+<p>If you email us for help, we receive whatever you choose to send. Please do not attach real statements; describe the bank and the problem, or send a redacted example.</p>
+<h2>Contact</h2>
+<p>Questions about this policy: <a id="supportLink" href="mailto:hyunxiao.346@mail.grokbot.com">hyunxiao.346@mail.grokbot.com</a>. LedgerLocal is published by Arenum Group Limited, a Hong Kong company.</p>
+<p><a href="./">← Back to the converter</a></p>
+</main>
+</body></html>
