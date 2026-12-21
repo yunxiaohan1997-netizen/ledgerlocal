@@ -67,3 +67,13 @@ dialog{border:0;border-radius:16px;padding:0;max-width:94vw;width:480px;box-shad
 @media (max-width:720px){.nav nav a{display:none}.hero{padding-top:36px}.tbl td.c-date{width:112px}}
 
 #results,#tool,section[id]{scroll-margin-top:72px}
+
+/* SEO guide pages */
+.guide .eyebrow{text-align:left;margin:0 0 6px}.guide h1{max-width:none;margin:0 0 14px;font-size:clamp(1.7rem,4vw,2.4rem)}.guide .lead-l{font-size:1.1rem;color:#334155;margin:0 0 18px}
+.guide ol,.guide ul{padding-left:22px}.guide li{margin:.45em 0}.guide details{margin:10px 0}
+.cta-box{background:var(--teal-l);border:1px solid #b7e0d8;border-radius:var(--r);padding:18px 20px;margin:22px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.cta-box p{flex-basis:100%;margin:2px 0 0}
+.gtable{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff}.gtable th,.gtable td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}.gtable thead th{background:#f1f5f9}
+.guide-links{columns:2;list-style:none;padding-left:0}
+.foot-guides{margin:0 0 14px;text-align:left}.foot-guides h2{font-size:1rem;margin:0 0 8px}.foot-guides ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.92rem}
+@media (max-width:720px){.guide-links{columns:1}}
+
