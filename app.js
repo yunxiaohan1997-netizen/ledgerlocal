@@ -236,6 +236,13 @@
   }
   async function doExport(kind) {
     var s = exportStmt(), lim = limits(), name = s.fileBase || 'statement', wm = watermark();
+    if (s.reconcile && s.reconcile.status === 'mismatch') {
+      var diff = s.reconcile.discrepancyCents != null ? R.money(Math.abs(s.reconcile.discrepancyCents)) : 'an unknown amount';
+      var ok = typeof window !== 'undefined' && typeof window.confirm === 'function'
+        ? window.confirm('WARNING: This statement does NOT reconcile (off by ' + diff + '). Exporting before fixing the highlighted row(s) may put incorrect numbers into your accounting software.\n\nClick Cancel to fix the rows first, or OK to export anyway.')
+        : true;
+      if (!ok) { status('Export cancelled — fix the highlighted row(s) so the statement reconciles first.', true); return; }
+    }
     try {
       if (kind === 'csv') download(name + '.csv', X.toCSV(s, Object.assign({ layout: $('csvLayout').value, watermark: wm }, lim)), 'text/csv;charset=utf-8');
       else if (kind === 'xlsx') download(name + '.xlsx', await X.toXlsx(s, Object.assign({ watermark: wm }, lim)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

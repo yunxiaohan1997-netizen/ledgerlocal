@@ -17,21 +17,23 @@
    *  @returns {{cents:number, neg:boolean, explicit:boolean, crdr:string|null}|null} cents is the signed value. */
   function parseAmountToken(raw) {
     if (typeof raw !== 'string') return null;
-    var s = raw.trim().replace(/\u2212|\u2013|\u2014/g, '-');
+    var s = raw.trim().replace(/[\u2212\u2013\u2014]/g, '-');
     if (!s) return null;
     var crdr = null, m = /(CR|DR)$/i.exec(s);
-    if (m) { crdr = m[1].toUpperCase(); s = s.slice(0, -2); }
+    if (m) { crdr = m[1].toUpperCase(); s = s.slice(0, -2).trim(); }
     var neg = false, explicit = false;
-    if (/^\(.*\)$/.test(s)) { neg = true; explicit = true; s = s.slice(1, -1); }
-    s = s.replace(/^\(+/, function () { neg = true; explicit = true; return ''; }).replace(/\)+$/, '');
-    if (/-$/.test(s)) { neg = true; explicit = true; s = s.slice(0, -1); }
-    if (/^\+/.test(s)) { explicit = true; s = s.slice(1); }
-    if (/^-/.test(s)) { neg = true; explicit = true; s = s.slice(1); }
-    s = s.replace(/^\$/, '');
-    if (/^-/.test(s)) { neg = true; explicit = true; s = s.slice(1); }
-    if (/^\+/.test(s)) { explicit = true; s = s.slice(1); }
-    if (!/^(\d{1,3}(,\d{3})+|\d+)\.\d{2}$/.test(s)) return null;
-    var abs = parseInt(s.replace(/[,.]/g, ''), 10);
+    if (/^\(.*\)$/.test(s)) { neg = true; explicit = true; s = s.slice(1, -1).trim(); }
+    s = s.replace(/^\(+/, function () { neg = true; explicit = true; return ''; }).replace(/\)+$/, '').trim();
+    if (/-$/.test(s)) { neg = true; explicit = true; s = s.slice(0, -1).trim(); }
+    if (/^\+/.test(s)) { explicit = true; s = s.slice(1).trim(); }
+    if (/^-/.test(s)) { neg = true; explicit = true; s = s.slice(1).trim(); }
+    s = s.replace(/^(?:CDN\s?\$|CA\s?\$|US\s?\$|AU\s?\$|C\$|[\$\u20ac\u00a3\u00a5])\s*/i, '');
+    if (/^-/.test(s)) { neg = true; explicit = true; s = s.slice(1).trim(); }
+    if (/^\+/.test(s)) { explicit = true; s = s.slice(1).trim(); }
+    var isUS = /^(\d{1,3}(,\d{3})+|\d+)\.\d{2}$/.test(s);
+    var isEU = !isUS && /^(\d{1,3}([.\s\u00a0]\d{3})+|\d+),\d{2}$/.test(s);
+    if (!isUS && !isEU) return null;
+    var abs = parseInt(s.replace(/[,.\s\u00a0]/g, ''), 10);
     if (crdr === 'DR') { neg = true; explicit = true; } else if (crdr === 'CR') { neg = false; explicit = true; }
     return { cents: neg ? -abs : abs, neg: neg, explicit: explicit, crdr: crdr };
   }
@@ -79,7 +81,7 @@
     return null;
   }
   function wordsToTokens(text) { return (text.match(/\S+/g) || []).map(function (w) { return { t: w }; }); }
-  var DATE_TEXT = '(?:[A-Za-z]{3,9}\\.? \\d{1,2},? \\d{4}|\\d{1,2}/\\d{1,2}/\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2} [A-Za-z]{3,9}\\.? \\d{4})';
+  var DATE_TEXT = '(?:[A-Za-z]{3,9}\\.? \\d{1,2},? \\d{4}|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2} [A-Za-z]{3,9}\\.? \\d{4})';
   function findDates(text, order) { // all full dates (with year) in a text, with positions
     var re = new RegExp(DATE_TEXT, 'g'), out = [], m;
     while ((m = re.exec(text))) {
@@ -155,7 +157,7 @@
     var out = [];
     for (var i = 0; i < tokens.length; i++) {
       var t = tokens[i], n = tokens[i + 1];
-      if (n && /^[-+($]{1,2}$/.test(t.t) && /^[\d.]/.test(n.t) && n.x1 - t.x2 < 0.8 * h) { out.push({ t: t.t + n.t, x1: t.x1, x2: n.x2 }); i++; continue; }
+      if (n && /^[-+($\u20ac\u00a3\u00a5]{1,2}$/.test(t.t) && /^[\d.]/.test(n.t) && n.x1 - t.x2 < 0.8 * h) { out.push({ t: t.t + n.t, x1: t.x1, x2: n.x2 }); i++; continue; }
       if (n && /^(CR|DR|-|\))$/i.test(n.t) && isAmountToken(t.t) && n.x1 - t.x2 < 1.2 * h) { out.push({ t: t.t + n.t, x1: t.x1, x2: n.x2 }); i++; continue; }
       out.push(t);
     }
@@ -358,9 +360,24 @@
   function parseStatement(extracted, options) {
     options = options || {};
     var pages = extracted.pages || extracted;
-    var order = (options.mapping && options.mapping.dateOrder) || options.dateOrder || 'MDY';
+    var explicitOrder = (options.mapping && options.mapping.dateOrder) || options.dateOrder || null;
+    var order = explicitOrder || 'MDY';
     var warnings = [], all = [];
     pages.forEach(function (p) { p.lines.forEach(function (l) { all.push(l); }); });
+    if (!explicitOrder) {
+      var dmyHits = 0, mdyHits = 0;
+      all.forEach(function (l) {
+        l.tokens.forEach(function (tk) {
+          var dm = /^(\d{1,2})([\/.-])(\d{1,2})(?:\2(\d{2}|\d{4}))?$/.exec(tk.t);
+          if (!dm) return;
+          if (dm[2] !== '/' && !dm[4]) return;
+          var x = +dm[1], y = +dm[3];
+          if (x > 12 && x <= 31 && y >= 1 && y <= 12) dmyHits++;
+          else if (y > 12 && y <= 31 && x >= 1 && x <= 12) mdyHits++;
+        });
+      });
+      if (dmyHits > 0 && mdyHits === 0) order = 'DMY';
+    }
     var tokenCount = all.reduce(function (n, l) { return n + l.tokens.length; }, 0);
     var res = {
       bank: { key: 'generic', name: 'Generic', confidence: 'none' }, period: null, beginningCents: null, endingCents: null,
