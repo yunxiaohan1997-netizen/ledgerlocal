@@ -1,0 +1,32 @@
+# LedgerLocal
+
+> LedgerLocal is a local PDF-to-QBO/CSV bank statement converter. It runs entirely in the browser, uploads nothing, reads text-based PDFs only (no OCR), and sells Pro as a one-time license: $19 early-bird or $29 standard.
+
+LedgerLocal converts digital bank statement PDFs into Excel (.xlsx), CSV, QuickBooks .qbo (Web Connect) and OFX. Parsing, the balance check (opening + deposits − withdrawals = closing), and export all happen on the visitor’s computer. There is no account and no file upload. Scanned or photographed statements are not supported.
+
+Live app: https://yunxiaohan1997-netizen.github.io/ledgerlocal/
+
+## Product
+
+- Converter: https://yunxiaohan1997-netizen.github.io/ledgerlocal/
+- Pricing: free preview (1 statement, up to 30 rows); Pro $19 early-bird / $29 standard, one-time
+- Privacy: https://yunxiaohan1997-netizen.github.io/ledgerlocal/privacy.html
+- Sitemap: https://yunxiaohan1997-netizen.github.io/ledgerlocal/sitemap.xml
+
+## Guides
+
+- [Chase PDF to Excel](https://yunxiaohan1997-netizen.github.io/ledgerlocal/chase-pdf-to-excel.html): Convert a Chase statement PDF to Excel or CSV locally.
+- [Chase PDF to QBO](https://yunxiaohan1997-netizen.github.io/ledgerlocal/chase-pdf-to-qbo.html): Convert a text-based Chase statement PDF to .qbo or CSV for QuickBooks.
+- [Bank of America PDF to Excel](https://yunxiaohan1997-netizen.github.io/ledgerlocal/bank-of-america-pdf-to-excel.html): Convert a Bank of America statement PDF to Excel or CSV locally.
+- [Bank of America PDF to QBO](https://yunxiaohan1997-netizen.github.io/ledgerlocal/bofa-pdf-to-qbo.html): Convert a text-based Bank of America statement PDF to .qbo or CSV for QuickBooks.
+- [Wells Fargo PDF to Excel](https://yunxiaohan1997-netizen.github.io/ledgerlocal/wells-fargo-pdf-to-excel.html): Convert a Wells Fargo statement PDF to Excel, CSV or QBO locally.
+- [Capital One PDF to CSV](https://yunxiaohan1997-netizen.github.io/ledgerlocal/capital-one-pdf-to-csv.html): Convert a Capital One statement PDF to CSV locally.
+- [Amex PDF to Excel](https://yunxiaohan1997-netizen.github.io/ledgerlocal/amex-pdf-to-excel.html): Convert an American Express statement PDF to Excel locally.
+- [Citi PDF to Excel](https://yunxiaohan1997-netizen.github.io/ledgerlocal/citi-pdf-to-excel.html): Convert a Citi statement PDF to Excel locally.
+- [PDF to QBO for QuickBooks](https://yunxiaohan1997-netizen.github.io/ledgerlocal/pdf-to-qbo-quickbooks.html): Convert a bank statement PDF to a QBO Web Connect file for QuickBooks.
+- [DocuClipper alternative](https://yunxiaohan1997-netizen.github.io/ledgerlocal/docuclipper-alternative.html): Fair comparison of LedgerLocal (one-time, browser-local, text PDFs) and DocuClipper (subscription cloud service with OCR).
+
+## Limits
+
+- Text-based PDFs only. No OCR.
+- Not affiliated with Chase, Bank of America, Intuit/QuickBooks, or DocuClipper.
